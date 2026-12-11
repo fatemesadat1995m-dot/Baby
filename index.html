@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#fff4d8">
+<title>بازی آموزشی کوچولوها</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Tahoma,Arial,sans-serif;color:#40365f;
+ background:
+ radial-gradient(circle at 8% 10%,#ffe1ec,transparent 28%),
+ radial-gradient(circle at 90% 15%,#d9f3ff,transparent 30%),
+ linear-gradient(135deg,#fff8e9,#f2eaff,#e9faff);
+ min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #44318f;outline-offset:3px}
+.topbar{display:flex;justify-content:flex-start;align-items:center;padding:8px 4%;min-height:45px}
+.music-toggle{
+ border:0;border-radius:20px;padding:7px 12px;background:#fff;
+ color:#6048bd;font-size:12px;font-weight:bold;box-shadow:0 3px 10px #51418a18
+}
+main{width:min(1080px,94%);margin:auto;padding:12px 0 40px}
+.screen{display:none}
+.screen.active{display:block;animation:enter .3s ease}
+@keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.hero{
+ text-align:center;padding:30px 15px 25px;border-radius:30px;
+ background:linear-gradient(125deg,#fff,#fff5d8 55%,#f2eaff);
+ box-shadow:0 10px 28px #54418c15
+}
+.hero-character{font-size:80px}
+.hero h1{font-size:clamp(25px,5vw,39px);color:#40316f;margin:10px 0}
+.hero p{line-height:2;color:#77718a;margin:5px}
+.worlds{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:16px;margin-top:22px}
+.world{
+ border:0;border-radius:25px;padding:20px;min-height:180px;text-align:right;
+ position:relative;box-shadow:0 8px 20px #51418a18;transition:transform .2s;color:#39305f
+}
+.world:hover{transform:translateY(-5px)}
+.world .emoji{font-size:49px;display:block;margin-bottom:8px}
+.world h3{font-size:20px;margin:6px 0}
+.world p{font-size:13px;color:#68627d;line-height:1.9;margin:5px 0}
+.world .arrow{position:absolute;left:17px;bottom:15px;font-size:22px}
+.purple{background:linear-gradient(135deg,#eee6ff,#d9ccff)}
+.yellow{background:linear-gradient(135deg,#fff5cf,#ffe3a2)}
+.green{background:linear-gradient(135deg,#e1ffed,#bdf2d1)}
+.blue{background:linear-gradient(135deg,#e2f8ff,#bcecff)}
+.pink{background:linear-gradient(135deg,#ffe6ef,#ffcbdc)}
+.orange{background:linear-gradient(135deg,#fff0df,#ffd5ad)}
+
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:8px 0 14px;flex-wrap:wrap}
+.back{border:0;border-radius:14px;background:#fff;color:#5945a4;padding:11px 15px;font-weight:bold;box-shadow:0 3px 12px #51418a12}
+.panel{background:#fffdfb;border-radius:27px;padding:clamp(17px,4vw,30px);box-shadow:0 10px 28px #493b8018;text-align:center}
+.panel-title{font-size:clamp(22px,4vw,30px);color:#40316f}
+.subtext{font-size:14px;color:#79728d;line-height:2}
+.score-line{font-weight:bold;color:#6c54bd}
+.progress-track{height:11px;background:#eeeaf7;border-radius:20px;overflow:hidden;margin:17px 0}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#ff85a9,#8b6de8,#65c9f2);transition:width .3s}
+.question{font-size:clamp(22px,4vw,29px);font-weight:bold;line-height:1.9;margin:15px 0}
+
+/* چوب خط */
+.tally-display{
+ display:flex;justify-content:center;align-items:center;
+ flex-wrap:wrap;gap:15px;min-height:85px;margin:15px auto
+}
+.tally-group{
+ display:flex;align-items:center;justify-content:center;
+ position:relative;width:58px;height:60px;gap:8px;
+}
+.tally-line{
+ display:block;width:4px;height:43px;background:#7054d4;
+ border-radius:5px
+}
+.tally-slash{
+ position:absolute;width:4px;height:58px;background:#e65b91;
+ border-radius:5px;transform:rotate(48deg)
+}
+.count-area{
+ display:flex;justify-content:center;align-items:center;flex-wrap:wrap;
+ gap:7px;max-width:620px;min-height:90px;margin:12px auto;
+ padding:12px;border-radius:22px;background:#fff8df
+}
+.count-item{font-size:clamp(30px,6vw,47px);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:500px;margin:20px auto}
+.answer{
+ min-height:68px;border:3px solid #e8e0ff;border-radius:18px;
+ background:#f7f3ff;color:#5944ad;font-size:26px;font-weight:bold
+}
+.answer.correct{background:#dff9e8;border-color:#50c986;color:#247d4b}
+.answer.wrong{background:#ffe5e5;border-color:#f07979;color:#b43e3e}
+.answer:disabled{cursor:default}
+.feedback{min-height:35px;font-weight:bold;font-size:17px;line-height:1.9}
+.action-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:17px}
+.primary,.secondary{border:0;border-radius:15px;padding:12px 19px;font-weight:bold;font-size:15px}
+.primary{background:linear-gradient(135deg,#8062e2,#6048bd);color:white}
+.secondary{background:#f0ebff;color:#5843a9}
+
+/* تمرین کلمه‌ها */
+.letter-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:18px 0}
+.word-card{border:2px solid #eee6ff;border-radius:18px;background:#fffaff;padding:18px 8px;min-height:105px}
+.word{
+ font-size:clamp(27px,5vw,37px);font-weight:900;
+ direction:rtl;unicode-bidi:plaintext;white-space:nowrap
+}
+.word-card small{display:block;margin-top:8px;color:#8b839b}
+.letter-practice{background:#f8f4ff;border-radius:20px;padding:15px;margin-top:15px}
+.practice-letter{font-size:70px;color:#7555d5;font-weight:1000}
+.canvas-wrap{width:100%;height:230px;border:2px dashed #cbbcf5;border-radius:18px;background:white;overflow:hidden}
+#letterCanvas{width:100%;height:100%;display:block;touch-action:none}
+
+/* نقاشی */
+.palette{display:flex;justify-content:center;align-items:center;gap:11px;flex-wrap:wrap;margin:15px 0}
+.color-dot{width:38px;height:38px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #bbb}
+.color-dot.selected{outline:3px solid #5743ba;outline-offset:3px}
+.draw-wrap{
+ width:100%;height:min(65vh,590px);min-height:350px;
+ border:3px solid #e5dcff;border-radius:19px;overflow:hidden;background:white
+}
+#drawCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.range-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:12px}
+input[type=range]{accent-color:#7656d9;width:150px}
+footer{text-align:center;color:#817991;font-size:14px;padding:20px}
+@media(min-width:700px){.hero{padding:42px}.world{min-height:195px}}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+ <button class="music-toggle" id="musicBtn" onclick="toggleMusic()">🎵 موسیقی خاموش</button>
+</header>
+
+<main>
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="hero-character">🦊🌟</div>
+  <h1>سلام قهرمان کوچولو!</h1>
+  <p>بیا بازی کنیم، بشماریم، حروف را پیدا کنیم و نقاشی بکشیم!</p>
+ </div>
+ <div class="worlds">
+  <button class="world purple" onclick="startNumbers()">
+   <span class="emoji">🍎</span><h3>جزیره شمارش</h3>
+   <p>شکل‌ها را بشمار و جواب را پیدا کن.</p><span class="arrow">➜</span>
+  </button>
+  <button class="world yellow" onclick="startLetters()">
+   <span class="emoji">🔤</span><h3>جنگل حروف</h3>
+   <p>حروف را در کلمه‌ها پیدا کن.</p><span class="arrow">➜</span>
+  </button>
+  <button class="world green" onclick="openDrawing()">
+   <span class="emoji">🖍️</span><h3>کارگاه نقاشی</h3>
+   <p>مدادرنگی انتخاب کن و نقاشی بکش.</p><span class="arrow">➜</span>
+  </button>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="section-head">
+  <button class="back" onclick="goHome()">⬅ خانه</button>
+  <div class="score-line">⭐ ستاره‌ها: <span id="score">۰</span></div>
+ </div>
+ <div class="panel">
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  <div id="question" class="question"></div>
+  <div id="numberArea"></div>
+  <div id="answers" class="answers"></div>
+  <div id="feedback" class="feedback"></div>
+  <div class="action-row">
+   <button class="secondary" onclick="repeatQuestion()">🔁 نمایش دوباره سؤال</button>
+   <button class="secondary" onclick="goHome()">🏠 خانه</button>
+  </div>
+ </div>
+</section>
+
+<section id="letters" class="screen">
+ <div class="section-head">
+  <button class="back" onclick="goHome()">⬅ خانه</button>
+  <div class="score-line">🌳 جنگل حروف</div>
+ </div>
+ <div class="panel">
+  <h2 class="panel-title" id="letterHeading">حرف را پیدا کن!</h2>
+  <p class="subtext" id="letterInstruction">کلمه‌ها را بخوان و حرف موردنظر را در آن‌ها پیدا کن.</p>
+  <div id="wordList" class="letter-list"></div>
+  <div class="letter-practice">
+   <p>حالا خودت حرف را روی تخته تمرین کن:</p>
+   <div class="practice-letter" id="practiceLetter">آ</div>
+   <div class="canvas-wrap"><canvas id="letterCanvas"></canvas></div>
+   <div class="action-row">
+    <button class="secondary" onclick="clearLetterBoard()">پاک کردن تخته</button>
+    <button class="primary" onclick="nextLetter()">حرف بعدی ➜</button>
+   </div>
+   <div class="feedback" id="letterFeedback"></div>
+  </div>
+ </div>
+</section>
+
+<section id="drawing" class="screen">
+ <div class="section-head">
+  <button class="back" onclick="goHome()">⬅ خانه</button>
+  <div class="score-line">🎨 کارگاه نقاشی</div>
+ </div>
+ <div class="panel">
+  <h2 class="panel-title">دفتر نقاشی من</h2>
+  <p class="subtext">رنگ‌ها را روی هم بکش و رنگ تازه بساز!</p>
+  <div class="palette" id="palette"></div>
+  <div class="range-row">
+   <label for="brushSize">اندازه مداد:</label>
+   <input id="brushSize" type="range" min="2" max="25" value="6">
+   <span id="brushLabel">۶</span>
+  </div>
+  <div class="draw-wrap"><canvas id="drawCanvas"></canvas></div>
+  <div class="action-row">
+   <button class="secondary" onclick="useEraser()">🧽 پاک‌کن</button>
+   <button class="secondary" onclick="clearDrawing()">🗑 پاک کردن صفحه</button>
+   <button class="primary" onclick="goHome()">⭐ تمام شد</button>
+  </div>
+ </div>
+</section>
+
+<section id="finish" class="screen">
+ <div class="panel">
+  <div style="font-size:85px">🏆</div>
+  <h1 class="panel-title">آفرین قهرمان!</h1>
+  <p class="question">تو این ماجراجویی را تمام کردی!</p>
+  <h2>ستاره‌های تو: <span id="finalScore">۰</span> ⭐</h2>
+  <button class="primary" onclick="goHome()">🏠 بازگشت به خانه</button>
+ </div>
+</section>
+</main>
+
+<footer>ساخته شده توسط مامان مهراد ❤️</footer>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+
+/* مدیریت صفحه‌ها */
+let currentScreen="home";
+let pageStack=[];
+let answerTimer=null;
+
+function renderScreen(name){
+ document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+ const target=$(name);
+ if(!target)return;
+ target.classList.add("active");
+ currentScreen=name;
+ if(name==="drawing")setTimeout(resizeDrawCanvas,50);
+ if(name==="letters")setTimeout(resizeLetterCanvas,50);
+}
+history.replaceState({game:true,screen:"home"},"",location.href);
+
+function navigate(name){
+ if(name===currentScreen)return;
+ pageStack.push(currentScreen);
+ history.pushState({game:true,screen:name},"","#"+name);
+ renderScreen(name);
+}
+function goHome(){
+ clearTimeout(answerTimer);
+ if(currentScreen==="home")return;
+ if(pageStack.length)history.back();
+ else renderScreen("home");
+}
+window.addEventListener("popstate",event=>{
+ const target=event.state&&event.state.game?event.state.screen:"home";
+ if(pageStack.length)pageStack.pop();
+ renderScreen(target||"home");
+});
+
+/* موسیقی */
+let audioContext=null,musicEnabled=false,musicTimer=null,musicStep=0;
+function getAudio(){
+ if(!audioContext){
+  const A=window.AudioContext||window.webkitAudioContext;
+  if(A)audioContext=new A();
+ }
+ if(audioContext&&audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+ return audioContext;
+}
+function playNote(freq,duration,delay=0){
+ const ctx=getAudio();if(!ctx)return;
+ const osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.type="sine";
+ osc.frequency.setValueAtTime(freq,ctx.currentTime+delay);
+ gain.gain.setValueAtTime(.001,ctx.currentTime+delay);
+ gain.gain.exponentialRampToValueAtTime(.045,ctx.currentTime+delay+.025);
+ gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+delay+duration);
+ osc.connect(gain);gain.connect(ctx.destination);
+ osc.start(ctx.currentTime+delay);osc.stop(ctx.currentTime+delay+duration+.04);
+}
+function toggleMusic(){
+ getAudio();musicEnabled=!musicEnabled;
+ $("musicBtn").textContent=musicEnabled?"🔇 قطع موسیقی":"🎵 موسیقی خاموش";
+ if(musicEnabled)startMusic();else stopMusic();
+}
+function startMusic(){
+ stopMusic();
+ const melody=[523,659,784,659,587,698,784,698,523,587,659,523,440,523,659,523,392,523,587,659,523,440,523,392];
+ musicTimer=setInterval(()=>{
+  if(!musicEnabled)return;
+  playNote(melody[musicStep%melody.length],.30);musicStep++;
+ },350);
+}
+function stopMusic(){
+ if(musicTimer!==null){clearInterval(musicTimer);musicTimer=null}
+}
+
+/* صداهای بازی */
+function effect(freq,duration,type="sine",volume=.08,delay=0){
+ const ctx=getAudio();if(!ctx)return;
+ const osc=ctx.createOscillator(),gain=ctx.createGain();
+ osc.type=type;osc.frequency.value=freq;
+ gain.gain.setValueAtTime(.001,ctx.currentTime+delay);
+ gain.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+delay+.02);
+ gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+delay+duration);
+ osc.connect(gain);gain.connect(ctx.destination);
+ osc.start(ctx.currentTime+delay);osc.stop(ctx.currentTime+delay+duration+.03);
+}
+function correctSound(){effect(660,.14);effect(880,.25,"sine",.09,.14)}
+function wrongSound(){effect(190,.25,"triangle",.09);effect(140,.3,"triangle",.08,.2)}
+
+/* ابزارهای عمومی */
+function fa(n){return Number(n).toLocaleString("fa-IR")}
+function shuffle(array){
+ const a=[...array];
+ for(let i=a.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];
+ }
+ return a;
+}
+
+/* شمارش با چوب خط */
+const numberData=[
+ {n:1,name:"یک",icon:"🍎",thing:"سیب"},
+ {n:2,name:"دو",icon:"🌸",thing:"گل"},
+ {n:3,name:"سه",icon:"⭐",thing:"ستاره"},
+ {n:4,name:"چهار",icon:"🦋",thing:"پروانه"},
+ {n:5,name:"پنج",icon:"🍓",thing:"توت‌فرنگی"},
+ {n:6,name:"شش",icon:"🌼",thing:"گل"},
+ {n:7,name:"هفت",icon:"🐞",thing:"کفشدوزک"},
+ {n:8,name:"هشت",icon:"🍊",thing:"پرتقال"},
+ {n:9,name:"نه",icon:"🐠",thing:"ماهی"},
+ {n:10,name:"ده",icon:"🍎",thing:"سیب"}
+];
+let questions=[],questionIndex=0,score=0,answered=false;
+
+function makeTally(number){
+ let html="";
+ let groups=Math.floor(number/5);
+ let remainder=number%5;
+
+ for(let i=0;i<groups;i++){
+  html+='<div class="tally-group">'+
+   '<i class="tally-line"></i><i class="tally-line"></i>'+
+   '<i class="tally-line"></i><i class="tally-line"></i>'+
+   '<i class="tally-slash"></i></div>';
+ }
+ if(remainder>0){
+  html+='<div class="tally-group">';
+  for(let i=0;i<remainder;i++)html+='<i class="tally-line"></i>';
+  html+='</div>';
+ }
+ return '<div class="tally-display" aria-label="'+fa(number)+' چوب خط">'+html+'</div>';
+}
+
+function startNumbers(){
+ questions=shuffle(numberData);questionIndex=0;score=0;
+ $("score").textContent=fa(score);
+ navigate("game");renderNumberQuestion();
+}
+function renderNumberQuestion(){
+ clearTimeout(answerTimer);answered=false;
+ if(questionIndex>=questions.length){finishGame();return}
+ const q=questions[questionIndex];
+ $("progress").style.width=(questionIndex/questions.length*100)+"%";
+ $("feedback").textContent="";
+ $("question").textContent="این چوب‌خط چند تا را نشان می‌دهد؟";
+ $("numberArea").innerHTML=
+  makeTally(q.n)+
+  '<div class="count-area">'+
+  Array.from({length:q.n},()=>'<span class="count-item">'+q.icon+'</span>').join("")+
+  '</div><div class="subtext">این‌ها را بشمار: '+q.thing+'</div>';
+
+ $("answers").innerHTML="";
+ const options=shuffle([q.n,...shuffle(numberData.map(x=>x.n).filter(n=>n!==q.n)).slice(0,3)]);
+ options.forEach(n=>{
+  const button=document.createElement("button");
+  button.className="answer";button.textContent=fa(n);
+  button.addEventListener("click",()=>checkNumber(button,n,q.n));
+  $("answers").appendChild(button);
+ });
+}
+function checkNumber(button,chosen,correct){
+ if(answered)return;answered=true;
+ document.querySelectorAll("#answers .answer").forEach(el=>{
+  el.disabled=true;
+  if(el.textContent===fa(correct))el.classList.add("correct");
+ });
+ if(chosen===correct){
+  score+=10;$("score").textContent=fa(score);
+  $("feedback").textContent="آفرین! دقیقاً "+fa(correct)+" تا بود! 🌟";
+  $("feedback").style.color="#26804d";correctSound();
+  answerTimer=setTimeout(()=>{questionIndex++;renderNumberQuestion()},1800);
+ }else{
+  button.classList.add("wrong");
+  $("feedback").textContent="اشکالی نداره! جواب درست "+fa(correct)+" بود.";
+  $("feedback").style.color="#b43e3e";wrongSound();
+  answerTimer=setTimeout(()=>{questionIndex++;renderNumberQuestion()},2800);
+ }
+}
+function repeatQuestion(){
+ if(questions[questionIndex]){
+  const q=questions[questionIndex];
+  $("feedback").textContent="چوب‌خط را ببین و شکل‌ها را بشمار.";
+ }
+}
+function finishGame(){
+ $("progress").style.width="100%";
+ $("finalScore").textContent=fa(score);
+ navigate("finish");correctSound();
+}
+
+/* جنگل حروف: کلمه‌ها به شکل طبیعی و پیوسته */
+const alphabet=[
+ ["آ",["آب","آسمان","آهو"]],
+ ["ا",["ابر","انار","استکان"]],
+ ["ب",["بابا","باد","باران"]],
+ ["پ",["پروانه","پنیر","پرنده"]],
+ ["ت",["توپ","توت","تاب"]],
+ ["ث",["ثریا","مثلث","ثانیه"]],
+ ["ج",["جوجه","جارو","جنگل"]],
+ ["چ",["چتر","چشم","چمن"]],
+ ["ح",["حوض","حباب","حیاط"]],
+ ["خ",["خرگوش","خانه","خورشید"]],
+ ["د",["درخت","دست","دریا"]],
+ ["ذ",["ذرت","ذره","لذت"]],
+ ["ر",["رنگ","روباه","راه"]],
+ ["ز",["زرافه","زنبور","زمین"]],
+ ["ژ",["ژاله","مژه","ماژیک"]],
+ ["س",["سیب","سبد","سلام"]],
+ ["ش",["شیر","شانه","شمع"]],
+ ["ص",["صابون","صدا","صبح"]],
+ ["ض",["وضو","حوض","مریض"]],
+ ["ط",["طوطی","طناب","طبیعت"]],
+ ["ظ",["ظرف","ناظر","حافظ"]],
+ ["ع",["عروسک","عسل","عینک"]],
+ ["غ",["غنچه","غذا","باغ"]],
+ ["ف",["فیل","فانوس","فرفره"]],
+ ["ق",["قاشق","قوری","قلم"]],
+ ["ک",["کتاب","کبوتر","کلاه"]],
+ ["گ",["گل","گربه","گلابی"]],
+ ["ل",["لاله","لباس","لانه"]],
+ ["م",["ماهی","مادر","مداد"]],
+ ["ن",["نان","نقاشی","نردبان"]],
+ ["و",["ورزش","وان","موز"]],
+ ["ه",["هوا","هویج","ماه"]],
+ ["ی",["یاس","یخ","یوزپلنگ"]]
+];
+let letterIndex=0;
+
+function startLetters(){letterIndex=0;navigate("letters");renderLetter()}
+function renderLetter(){
+ const [letter,words]=alphabet[letterIndex];
+ $("letterHeading").textContent="حرف «"+letter+"» را پیدا کن!";
+ $("practiceLetter").textContent=letter;
+ $("letterInstruction").textContent="کلمه‌ها را بخوان و حرف «"+letter+"» را در هر کلمه پیدا کن.";
+ $("wordList").innerHTML="";
+ words.forEach(word=>{
+  const card=document.createElement("div");
+  card.className="word-card";
+  const wordEl=document.createElement("div");
+  wordEl.className="word";
+  wordEl.textContent=word;
+  const small=document.createElement("small");
+  small.textContent="کلمه را بخوان";
+  card.appendChild(wordEl);card.appendChild(small);
+  $("wordList").appendChild(card);
+ });
+ $("letterFeedback").textContent="حرف «"+letter+"» را در کلمه‌ها پیدا کن.";
+ clearLetterBoard();
+}
+function nextLetter(){letterIndex=(letterIndex+1)%alphabet.length;renderLetter()}
+
+/* تخته تمرین حروف */
+const letterCanvas=$("letterCanvas");
+const letterCtx=letterCanvas.getContext("2d");
+let letterDrawing=false;
+
+function resizeCanvasPreserving(canvas,ctx){
+ const rect=canvas.getBoundingClientRect();
+ const dpr=Math.max(1,window.devicePixelRatio||1);
+ const old=document.createElement("canvas");
+ old.width=canvas.width;old.height=canvas.height;
+ if(old.width&&old.height)old.getContext("2d").drawImage(canvas,0,0);
+ canvas.width=Math.round(rect.width*dpr);
+ canvas.height=Math.round(rect.height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(old.width&&old.height)ctx.drawImage(old,0,0,rect.width,rect.height);
+ ctx.lineCap="round";ctx.lineJoin="round";
+}
+function resizeLetterCanvas(){resizeCanvasPreserving(letterCanvas,letterCtx)}
+function clearLetterBoard(){
+ const rect=letterCanvas.getBoundingClientRect();
+ letterCtx.clearRect(0,0,rect.width,rect.height);
+}
+function pointOnCanvas(e,canvas){
+ const r=canvas.getBoundingClientRect();
+ return{x:e.clientX-r.left,y:e.clientY-r.top};
+}
+letterCanvas.addEventListener("pointerdown",e=>{
+ letterDrawing=true;letterCanvas.setPointerCapture(e.pointerId);
+ const p=pointOnCanvas(e,letterCanvas);letterCtx.beginPath();letterCtx.moveTo(p.x,p.y);
+});
+letterCanvas.addEventListener("pointermove",e=>{
+ if(!letterDrawing)return;
+ const p=pointOnCanvas(e,letterCanvas);
+ letterCtx.strokeStyle="#7656d9";letterCtx.lineWidth=5;
+ letterCtx.lineTo(p.x,p.y);letterCtx.stroke();
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>{
+ letterCanvas.addEventListener(type,()=>letterDrawing=false);
+});
+
+/* کارگاه نقاشی با ترکیب رنگ */
+const drawCanvas=$("drawCanvas");
+const drawCtx=drawCanvas.getContext("2d");
+let drawing=false,selectedColor="#e53935",eraser=false;
+
+const paletteColors=[
+ "#e53935","#ff8a00","#ffd600","#43a047",
+ "#00acc1","#2196f3","#3949ab","#8e24aa",
+ "#ec407a","#795548","#292929","#ffffff"
+];
+
+function createPalette(){
+ $("palette").innerHTML="";
+ paletteColors.forEach(color=>{
+  const button=document.createElement("button");
+  button.className="color-dot";button.style.background=color;
+  button.dataset.color=color;button.setAttribute("aria-label","انتخاب رنگ");
+  button.addEventListener("click",()=>{
+   selectedColor=color;eraser=false;updatePalette();
+  });
+  $("palette").appendChild(button);
+ });
+ updatePalette();
+}
+function updatePalette(){
+ document.querySelectorAll(".color-dot").forEach(button=>{
+  button.classList.toggle("selected",!eraser&&button.dataset.color===selectedColor);
+ });
+}
+function useEraser(){eraser=true;updatePalette()}
+function resizeDrawCanvas(){resizeCanvasPreserving(drawCanvas,drawCtx)}
+function openDrawing(){navigate("drawing")}
+
+drawCanvas.addEventListener("pointerdown",e=>{
+ drawing=true;drawCanvas.setPointerCapture(e.pointerId);
+ const p=pointOnCanvas(e,drawCanvas);
+ drawCtx.beginPath();drawCtx.moveTo(p.x,p.y);
+});
+drawCanvas.addEventListener("pointermove",e=>{
+ if(!drawing)return;
+ const p=pointOnCanvas(e,drawCanvas);
+ const size=Number($("brushSize").value);
+
+ drawCtx.lineWidth=eraser?size*3:size;
+ drawCtx.lineCap="round";
+ drawCtx.lineJoin="round";
+
+ if(eraser){
+  drawCtx.globalCompositeOperation="destination-out";
+ }else{
+  /* ترکیب رنگ‌ها در محل برخورد قلم‌ها */
+  drawCtx.globalCompositeOperation="multiply";
+  drawCtx.strokeStyle=selectedColor;
+ }
+
+ drawCtx.lineTo(p.x,p.y);
+ drawCtx.stroke();
+ drawCtx.globalCompositeOperation="source-over";
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>{
+ drawCanvas.addEventListener(type,()=>drawing=false);
+});
+function clearDrawing(){
+ const rect=drawCanvas.getBoundingClientRect();
+ drawCtx.clearRect(0,0,rect.width,rect.height);
+}
+$("brushSize").addEventListener("input",()=>{
+ $("brushLabel").textContent=fa($("brushSize").value);
+});
+
+/* صفحه‌کلید */
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"&&currentScreen!=="home")goHome();
+ if(currentScreen==="game"&&["1","2","3","4"].includes(e.key)){
+  const button=document.querySelectorAll("#answers .answer")[Number(e.key)-1];
+  if(button&&!button.disabled)button.click();
+ }
+});
+
+/* آماده‌سازی */
+createPalette();
+</script>
+</body>
+</html>
