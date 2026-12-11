@@ -1,0 +1,267 @@
+from pathlib import Path
+
+html = r'''<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#6c55d9">
+<title>آکادمی کوچولوها | سرزمین دانایی</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
+:root{--ink:#28345d;--purple:#7056d9;--pink:#ff78a8;--blue:#55bde9;--mint:#55cda8;--yellow:#ffd45e;--paper:#fffdf7}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);background:#dff4ff}
+body{min-height:100vh;background:radial-gradient(circle at 15% 12%,#fff5c9 0 8%,transparent 24%),radial-gradient(circle at 90% 25%,#e7dfff 0 10%,transparent 28%),linear-gradient(180deg,#c9efff,#f4eaff 55%,#fff0d6);overflow-x:hidden}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:4px solid #ffbd4a;outline-offset:3px}
+#app{max-width:980px;margin:auto;padding:14px 14px 30px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px}.logo{width:52px;height:52px;border-radius:18px;background:linear-gradient(145deg,#fff,#e3d8ff);box-shadow:0 6px 0 #b8a8ec,0 12px 24px #7056d933;display:grid;place-items:center;font-size:30px}
+.brand h1{font-size:clamp(17px,4vw,23px);margin:0;font-weight:900}.brand small{display:block;color:#69749b;font-size:11px}
+.stats{display:flex;gap:7px;align-items:center}.pill{background:#ffffffd9;border:1px solid #fff;border-radius:16px;padding:8px 11px;font-weight:800;box-shadow:0 4px 12px #52649b18;white-space:nowrap;font-size:13px}
+#home{display:block}.hero{position:relative;overflow:hidden;border-radius:30px;padding:22px 20px 20px;background:linear-gradient(130deg,#8069e8,#a58af4 55%,#78c9ec);color:white;box-shadow:0 9px 0 #6550c5,0 18px 30px #4f4aa52b;margin-bottom:20px;min-height:190px}
+.hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:#ffffff20}.hero:before{width:180px;height:180px;left:-35px;top:-75px}.hero:after{width:110px;height:110px;right:35%;bottom:-75px}
+.hero-content{position:relative;z-index:1;max-width:620px}.hero h2{font-size:clamp(22px,5vw,34px);line-height:1.5;margin:0 0 7px;font-weight:900}.hero p{margin:0 0 14px;line-height:1.9;font-size:14px;color:#f8f6ff}
+.primary{background:linear-gradient(180deg,#ffe27c,#ffc64d);color:#674b17;border-radius:16px;padding:11px 18px;font-weight:900;box-shadow:0 5px 0 #d99a2c;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.mascot{position:absolute;left:20px;bottom:12px;font-size:clamp(65px,15vw,115px);filter:drop-shadow(0 10px 4px #473c7833);transform:rotate(-5deg);z-index:1}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:18px 3px 12px}.section-title h3{margin:0;font-size:19px;font-weight:900}.section-title span{font-size:12px;color:#7180a3}
+.worlds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.world{position:relative;min-height:155px;border-radius:24px;padding:15px;text-align:right;color:#29365f;box-shadow:0 7px 0 var(--shadow),0 12px 22px #52649b1b;overflow:hidden;transition:transform .15s}
+.world:active{transform:translateY(4px);box-shadow:0 3px 0 var(--shadow)}
+.world .emoji{font-size:43px;display:block;margin-bottom:4px;filter:drop-shadow(0 5px 2px #33446622)}
+.world strong{display:block;font-size:16px;font-weight:900}.world small{display:block;font-size:11px;margin-top:3px;color:#526181}
+.world .orb{position:absolute;left:-8px;bottom:-18px;font-size:82px;opacity:.16;transform:rotate(-15deg)}
+.w1{background:linear-gradient(145deg,#fff4c9,#ffdc83);--shadow:#e9b64e}.w2{background:linear-gradient(145deg,#d9f7ff,#8fddf6);--shadow:#55b7d9}.w3{background:linear-gradient(145deg,#e8e0ff,#b9a8ff);--shadow:#8e7ae4}.w4{background:linear-gradient(145deg,#d9ffed,#8be5be);--shadow:#50c796}.w5{background:linear-gradient(145deg,#ffe0ec,#ffabc9);--shadow:#e879a2}
+.footer-note{text-align:center;color:#7180a3;font-size:11px;margin:20px 0 0}
+#screen{display:none}.screen-head{display:flex;align-items:center;gap:10px;margin:5px 0 15px}.back{width:43px;height:43px;border-radius:15px;background:#fff;box-shadow:0 4px 0 #d7d9ed;font-size:22px;color:#5a50a8}.screen-head h2{margin:0;font-size:21px;font-weight:900}.screen-head p{margin:2px 0 0;color:#7782a1;font-size:12px}
+.panel{background:#ffffffdf;border:2px solid #fff;border-radius:26px;padding:17px;box-shadow:0 10px 24px #52649b16}
+.intro{text-align:center;padding:18px 12px}.big-icon{font-size:64px;line-height:1.3}.intro h3{margin:5px 0;font-size:21px}.intro p{margin:4px auto 13px;color:#687594;line-height:1.9;font-size:13px;max-width:520px}
+.grid-letters{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-top:14px}.letter-card{min-height:83px;border-radius:18px;background:linear-gradient(145deg,#fff,#f0eaff);box-shadow:0 4px 0 #d8cafa;color:#5743a6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0}.letter-card b{font-size:32px;line-height:1.25}.letter-card small{font-size:10px;color:#8990ad}
+.learn-card{text-align:center;padding:20px 14px}.learn-symbol{font-size:clamp(76px,20vw,112px);font-weight:900;line-height:1.4;color:#7659d8;text-shadow:0 5px 0 #d6c9ff}.learn-picture{font-size:62px;margin:3px}.learn-title{font-size:18px;font-weight:900;margin:5px}.learn-desc{font-size:13px;color:#687594;line-height:1.8}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin-top:14px}.secondary{background:#e9e5ff;color:#5d4bb0;border-radius:15px;padding:10px 15px;font-weight:800;box-shadow:0 4px 0 #c9c0f1}.green{background:#d9f8e9;color:#237d58;box-shadow:0 4px 0 #9cddbd}.pink{background:#ffe0eb;color:#a33d69;box-shadow:0 4px 0 #f1b3ca}
+.progress{height:10px;background:#e8e9f4;border-radius:99px;overflow:hidden;margin:12px 0}.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,#61d2a7,#75b8ff);border-radius:99px;transition:width .3s}
+.quiz-question{text-align:center;font-size:19px;font-weight:900;margin:10px 0 18px;line-height:1.8}.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.choice{min-height:100px;border-radius:20px;background:linear-gradient(145deg,#fff,#f2f3ff);box-shadow:0 5px 0 #d9dced;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;padding:10px;color:#37436b}.choice .pic{font-size:42px}.choice b{font-size:26px}.choice:active{transform:translateY(3px);box-shadow:0 2px 0 #d9dced}.choice.correct{background:#d8f8e8;box-shadow:0 5px 0 #9bdcba}.choice.wrong{background:#ffe3e9;box-shadow:0 5px 0 #efb4c3}
+.feedback{min-height:34px;text-align:center;font-weight:800;margin:12px 0 0;color:#4a9b77}
+.number-objects{font-size:37px;line-height:1.7;letter-spacing:5px;min-height:85px}
+.train-track{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:15px 0}.wagon{width:58px;height:65px;border-radius:14px;background:#e8e0ff;box-shadow:0 5px 0 #b6a4ef;font-size:30px;font-weight:900;color:#5b45b2;display:grid;place-items:center}
+.draw-wrap{background:#fff;border:2px dashed #b6a8e8;border-radius:20px;overflow:hidden;touch-action:none}.draw-wrap canvas{display:block;width:100%;height:250px;touch-action:none}
+.reward{text-align:center;padding:22px}.reward .trophy{font-size:72px}.reward h3{font-size:23px;margin:5px}.reward p{color:#697594;font-size:13px;line-height:1.8}
+.modal{position:fixed;inset:0;background:#29345f66;display:none;align-items:center;justify-content:center;padding:20px;z-index:20}.modal.show{display:flex}.modal-box{width:min(420px,100%);background:#fff;border-radius:25px;padding:22px;text-align:center;box-shadow:0 15px 40px #1c245044}.modal-box h3{margin:5px}.modal-box p{color:#687594;font-size:13px;line-height:1.8}
+@media(min-width:650px){.worlds{grid-template-columns:repeat(3,minmax(0,1fr))}.grid-letters{grid-template-columns:repeat(6,1fr)}}
+@media(max-width:380px){#app{padding:10px}.world{min-height:143px;padding:12px}.world .emoji{font-size:36px}.grid-letters{grid-template-columns:repeat(4,1fr);gap:7px}.letter-card{min-height:72px}.letter-card b{font-size:28px}.stats .pill{padding:7px 8px;font-size:11px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><div class="logo">🎓</div><div><h1>آکادمی کوچولوها</h1><small>سرزمین جادویی دانایی</small></div></div>
+    <div class="stats"><div class="pill">⭐ <span id="starCount">۰</span></div><div class="pill">🏅 <span id="badgeCount">۰</span></div></div>
+  </header>
+
+  <main id="home">
+    <section class="hero">
+      <div class="hero-content">
+        <h2>سلام قهرمان کوچولو! 🌈</h2>
+        <p>بیا با هم حروف را بیدار کنیم، عددها را پیدا کنیم و سرزمین دانایی را بسازیم.</p>
+        <button class="primary" onclick="openWorld('letters')">🚀 شروع ماجراجویی</button>
+      </div>
+      <div class="mascot" aria-hidden="true">🦊</div>
+    </section>
+    <div class="section-title"><h3>🌟 دنیای بازی‌ها</h3><span>یکی را انتخاب کن</span></div>
+    <section class="worlds">
+      <button class="world w1" onclick="openWorld('letters')"><span class="emoji">🌳</span><strong>جنگل حروف</strong><small>یادگیری الفبای فارسی</small><span class="orb">🔤</span></button>
+      <button class="world w2" onclick="openWorld('numbers')"><span class="emoji">🏝️</span><strong>جزیره عددها</strong><small>شمارش از صفر تا بیست</small><span class="orb">🔢</span></button>
+      <button class="world w3" onclick="openWorld('train')"><span class="emoji">🚂</span><strong>قطار حروف</strong><small>ترتیب حروف الفبا</small><span class="orb">🚃</span></button>
+      <button class="world w4" onclick="openWorld('sounds')"><span class="emoji">🎵</span><strong>باغ صداها</strong><small>گوش کن و پیدا کن</small><span class="orb">🔊</span></button>
+      <button class="world w5" onclick="openWorld('draw')"><span class="emoji">🎨</span><strong>نقاشی حروف</strong><small>با انگشت بنویس</small><span class="orb">✏️</span></button>
+      <button class="world w3" onclick="openWorld('castle')"><span class="emoji">🏰</span><strong>قلعه دانایی</strong><small>ماموریت‌های ترکیبی</small><span class="orb">🏆</span></button>
+    </section>
+    <div class="footer-note">ساخته‌شده با عشق برای یادگیری و بازی 💜</div>
+  </main>
+
+  <main id="screen">
+    <div class="screen-head">
+      <button class="back" onclick="goHome()" aria-label="بازگشت">➜</button>
+      <div><h2 id="screenTitle">جنگل حروف</h2><p id="screenSubtitle">هر روز یک کشف تازه!</p></div>
+    </div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+  <div class="modal-box"><div style="font-size:52px" id="modalIcon">🌟</div><h3 id="modalTitle">آفرین!</h3><p id="modalText">تو یک ستاره گرفتی.</p><button class="primary" onclick="closeModal()">ادامه بازی</button></div>
+</div>
+
+<script>
+"use strict";
+
+/* آکادمی کوچولوها - نسخه تک‌فایلی و آفلاین‌پذیر */
+const alphabet = [
+ {l:"ا",name:"الف",sound:"اَ",word:"انار",pic:"🍎"},
+ {l:"ب",name:"ب",sound:"بـ",word:"بادکنک",pic:"🎈"},
+ {l:"پ",name:"پ",sound:"پـ",word:"پروانه",pic:"🦋"},
+ {l:"ت",name:"ت",sound:"تـ",word:"توپ",pic:"⚽"},
+ {l:"ث",name:"ث",sound:"ثـ",word:"ثریا",pic:"✨"},
+ {l:"ج",name:"جیم",sound:"جـ",word:"جوجه",pic:"🐥"},
+ {l:"چ",name:"چ",sound:"چـ",word:"چتر",pic:"☂️"},
+ {l:"ح",name:"ح",sound:"حـ",word:"حوض",pic:"⛲"},
+ {l:"خ",name:"خ",sound:"خـ",word:"خرگوش",pic:"🐰"},
+ {l:"د",name:"دال",sound:"د",word:"درخت",pic:"🌳"},
+ {l:"ذ",name:"ذال",sound:"ذ",word:"ذرت",pic:"🌽"},
+ {l:"ر",name:"ر",sound:"ر",word:"رنگین‌کمان",pic:"🌈"},
+ {l:"ز",name:"ز",sound:"ز",word:"زرافه",pic:"🦒"},
+ {l:"ژ",name:"ژ",sound:"ژ",word:"ژاکت",pic:"🧥"},
+ {l:"س",name:"سین",sound:"سـ",word:"سیب",pic:"🍏"},
+ {l:"ش",name:"شین",sound:"شـ",word:"شیر",pic:"🦁"},
+ {l:"ص",name:"صاد",sound:"ص",word:"صابون",pic:"🧼"},
+ {l:"ض",name:"ضاد",sound:"ض",word:"ضرب",pic:"➗"},
+ {l:"ط",name:"طا",sound:"ط",word:"طوطی",pic:"🦜"},
+ {l:"ظ",name:"ظا",sound:"ظ",word:"ظرف",pic:"🥣"},
+ {l:"ع",name:"عین",sound:"عـ",word:"عروسک",pic:"🪆"},
+ {l:"غ",name:"غین",sound:"غـ",word:"غنچه",pic:"🌷"},
+ {l:"ف",name:"ف",sound:"فـ",word:"فیل",pic:"🐘"},
+ {l:"ق",name:"قاف",sound:"قـ",word:"قورباغه",pic:"🐸"},
+ {l:"ک",name:"کاف",sound:"کـ",word:"کبوتر",pic:"🕊️"},
+ {l:"گ",name:"گاف",sound:"گـ",word:"گلابی",pic:"🍐"},
+ {l:"ل",name:"لام",sound:"لـ",word:"لاله",pic:"🌷"},
+ {l:"م",name:"میم",sound:"مـ",word:"ماهی",pic:"🐠"},
+ {l:"ن",name:"نون",sound:"نـ",word:"نارنگی",pic:"🍊"},
+ {l:"و",name:"واو",sound:"و",word:"واگن",pic:"🚃"},
+ {l:"ه",name:"ه",sound:"هـ",word:"هواپیما",pic:"✈️"},
+ {l:"ی",name:"یا",sound:"یـ",word:"یاس",pic:"🌼"}
+];
+const numberWords=["صفر","یک","دو","سه","چهار","پنج","شش","هفت","هشت","نه","ده","یازده","دوازده","سیزده","چهارده","پانزده","شانزده","هفده","هجده","نوزده","بیست"];
+const persianDigits="۰۱۲۳۴۵۶۷۸۹";
+const emojiCounts=["🍎","⭐","🐠","🍓","🦋","🎈","🍊","🐥","🌼","🚗","🍐","⚽","🌸","🐞","🍇","🧸","🌙","🍉","🐢","🪁","🌟"];
+const $=id=>document.getElementById(id);
+let state={stars:0,badges:0,learnedLetters:[],learnedNumbers:[],current:"",letterIndex:0,numberRound:0,quizStep:0,quizScore:0,quizItems:[],drawIndex:0};
+try{const saved=JSON.parse(localStorage.getItem("arian-kids-v1")||"{}");state={...state,...saved};}catch(e){}
+let historyStack=["home"];
+let currentWorld="";
+function save(){try{localStorage.setItem("arian-kids-v1",JSON.stringify({stars:state.stars,badges:state.badges,learnedLetters:state.learnedLetters,learnedNumbers:state.learnedNumbers}));}catch(e){}updateStats();}
+function updateStats(){$("starCount").textContent=toFa(state.stars);$("badgeCount").textContent=toFa(state.badges);}
+function toFa(n){return String(n).replace(/\d/g,d=>persianDigits[Number(d)]);}
+function speak(text,rate=0.82){
+  if(!("speechSynthesis" in window)){showModal("🔊","صدای دستگاه در دسترس نیست","برای شنیدن صدا، مرورگر یا دستگاهی با پشتیبانی گفتار فارسی لازم است.");return;}
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang="fa-IR";u.rate=rate;u.pitch=1.08;
+  const voices=window.speechSynthesis.getVoices();const fa=voices.find(v=>v.lang.toLowerCase().startsWith("fa"));if(fa)u.voice=fa;
+  window.speechSynthesis.speak(u);
+}
+function showModal(icon,title,text){$("modalIcon").textContent=icon;$("modalTitle").textContent=title;$("modalText").textContent=text;$("modal").classList.add("show");}
+function closeModal(){$("modal").classList.remove("show");}
+function award(stars=1){state.stars+=stars;save();showModal("🌟","آفرین قهرمان!","تو "+toFa(stars)+" ستاره به دست آوردی. همین‌طور ادامه بده!");}
+function setScreen(title,subtitle,html){$("home").style.display="none";$("screen").style.display="block";$("screenTitle").textContent=title;$("screenSubtitle").textContent=subtitle;$("content").innerHTML=html;window.scrollTo(0,0);}
+function goHome(){if(window.speechSynthesis)window.speechSynthesis.cancel();$("screen").style.display="none";$("home").style.display="block";currentWorld="";historyStack=["home"];window.scrollTo(0,0);}
+function openWorld(world){
+ currentWorld=world;historyStack=["home",world];
+ if(world==="letters")renderLetters();
+ if(world==="numbers")renderNumbers();
+ if(world==="train")renderTrain();
+ if(world==="sounds")renderSounds();
+ if(world==="draw")renderDraw();
+ if(world==="castle")renderCastle();
+}
+function renderLetters(){
+ setScreen("🌳 جنگل حروف","روی هر حرف بزن تا با آن آشنا شوی.",`
+ <section class="panel intro"><div class="big-icon">🦊🌳</div><h3>حروف فارسی منتظر تو هستند!</h3><p>یک حرف را انتخاب کن. شکل آن را ببین، نامش را بشنو و با یک واژه آشنا شو.</p></section>
+ <div class="section-title"><h3>الفبای فارسی</h3><span>۳۲ حرف</span></div>
+ <div class="grid-letters">${alphabet.map((a,i)=>`<button class="letter-card" onclick="showLetter(${i})"><b>${a.l}</b><small>${a.name}</small></button>`).join("")}</div>
+ <div id="letterDetail" style="margin-top:14px"></div>`);
+}
+function showLetter(i){
+ state.letterIndex=i;const a=alphabet[i];
+ $("letterDetail").innerHTML=`<section class="panel learn-card"><div class="learn-symbol">${a.l}</div><div class="learn-title">حرف ${a.name}</div><div class="learn-desc">صدای آموزشی: <b>${a.sound}</b><br> ${a.word} با «${a.l}» شروع می‌شود.</div><div class="learn-picture">${a.pic}</div><div class="actions"><button class="primary" onclick="speak('حرف ${a.name}. ${a.word}.')">🔊 شنیدن نام حرف</button><button class="secondary" onclick="speak('${a.sound}')">🎵 شنیدن صدا</button><button class="secondary green" onclick="markLetter(${i})">⭐ یاد گرفتم</button></div></section>`;
+}
+function markLetter(i){const a=alphabet[i];if(!state.learnedLetters.includes(a.l)){state.learnedLetters.push(a.l);save();award(1);}else showModal("💚","آفرین!","این حرف را قبلاً هم تمرین کرده‌ای.");}
+function renderNumbers(){
+ const n=Math.floor(Math.random()*21);state.numberRound=n;
+ const amount=n===0?"هیچ‌کدام":Array.from({length:n},(_,i)=>emojiCounts[i%emojiCounts.length]).join(" ");
+ setScreen("🏝️ جزیره عددها","بشمار و عدد درست را پیدا کن.",`
+ <section class="panel intro"><div class="big-icon">🏝️🔢</div><h3>جزیره شمارش</h3><p>اول عدد را یاد بگیر، بعد تعداد شکل‌ها را بشمار.</p></section>
+ <section class="panel learn-card" style="margin-top:13px"><div class="learn-symbol">${toFa(n)}</div><div class="learn-title">${numberWords[n]}</div><div class="learn-desc">برای شنیدن عدد روی دکمه بزن.</div><div class="actions"><button class="primary" onclick="speak('${numberWords[n]}')">🔊 شنیدن عدد</button><button class="secondary green" onclick="markNumber(${n})">⭐ یاد گرفتم</button></div></section>
+ <section class="panel learn-card" style="margin-top:13px"><div class="learn-title">بازی شمارش!</div><div class="number-objects">${amount}</div><div class="learn-desc">چند تا شکل می‌بینی؟</div><div class="actions"><button class="secondary" onclick="numberQuiz()">🎯 شروع بازی شمارش</button><button class="secondary pink" onclick="renderNumbers()">🔄 عدد تازه</button></div></section>
+ <div id="numberQuizArea"></div>`);
+}
+function markNumber(n){if(!state.learnedNumbers.includes(n)){state.learnedNumbers.push(n);save();award(1);}else showModal("💚","آفرین!","این عدد را قبلاً یاد گرفته‌ای.");}
+function numberQuiz(){
+ const n=Math.floor(Math.random()*11)+1;const opts=new Set([n]);while(opts.size<4)opts.add(Math.floor(Math.random()*11)+1);
+ const arr=[...opts].sort(()=>Math.random()-.5);
+ $("numberQuizArea").innerHTML=`<section class="panel" style="margin-top:13px;text-align:center"><div class="quiz-question">${Array.from({length:n},(_,i)=>emojiCounts[i%emojiCounts.length]).join(" ")}<br>چند تا هستند؟</div><div class="choices">${arr.map(x=>`<button class="choice" onclick="checkNumber(${x},${n},this)"><b>${toFa(x)}</b><small>${numberWords[x]}</small></button>`).join("")}</div><div class="feedback" id="numFeedback"></div></section>`;
+}
+function checkNumber(x,n,el){if(x===n){el.classList.add("correct");$("numFeedback").textContent="آفرین! درست شمردی 🌟";state.learnedNumbers.includes(n)||state.learnedNumbers.push(n);save();setTimeout(()=>award(1),450);}else{$("numFeedback").textContent="یک بار دیگر آرام بشمار؛ تو می‌توانی! 💚";el.classList.add("wrong");}}
+function renderTrain(){
+ const start=Math.floor(Math.random()*Math.max(1,alphabet.length-3));const sequence=[start,start+1,start+2,start+3];const missing=Math.floor(Math.random()*4);const answer=sequence[missing];
+ const opts=new Set([answer]);while(opts.size<4)opts.add(Math.floor(Math.random()*alphabet.length));const choices=[...opts].sort(()=>Math.random()-.5);
+ setScreen("🚂 قطار حروف","واگن خالی را با حرف درست پر کن.",`
+ <section class="panel intro"><div class="big-icon">🚂</div><h3>قطار الفبا راه می‌افتد!</h3><p>به ترتیب حروف دقت کن و واگن خالی را پیدا کن.</p></section>
+ <section class="panel" style="margin-top:13px;text-align:center"><div class="train-track">${sequence.map((v,i)=>`<div class="wagon">${i===missing?"❔":alphabet[v].l}</div>`).join("")}</div><div class="quiz-question">کدام حرف جای واگن خالی است؟</div><div class="choices">${choices.map(v=>`<button class="choice" onclick="checkTrain(${v},${answer},this)"><b>${alphabet[v].l}</b></button>`).join("")}</div><div class="feedback" id="trainFeedback"></div><div class="actions"><button class="secondary" onclick="renderTrain()">🔄 مرحله تازه</button></div></section>`);
+}
+function checkTrain(v,a,el){if(v===a){el.classList.add("correct");$("trainFeedback").textContent="قطار حرکت کرد! عالی بود 🚂";state.badges++;save();setTimeout(()=>award(2),450);}else{el.classList.add("wrong");$("trainFeedback").textContent="به ترتیب الفبا دقت کن و دوباره تلاش کن."}}
+function renderSounds(){
+ const idx=Math.floor(Math.random()*alphabet.length);const a=alphabet[idx];const opts=new Set([idx]);while(opts.size<4)opts.add(Math.floor(Math.random()*alphabet.length));const choices=[...opts].sort(()=>Math.random()-.5);
+ setScreen("🎵 باغ صداها","اول گوش کن، بعد حرف درست را پیدا کن.",`
+ <section class="panel intro"><div class="big-icon">🐦🎶</div><h3>به صدای حرف گوش بده</h3><p>دکمه صدا را بزن و حرفی را که شنیدی پیدا کن.</p><button class="primary" onclick="speak('${a.sound}')">🔊 پخش صدا</button></section>
+ <section class="panel" style="margin-top:13px"><div class="quiz-question">کدام حرف این صدا را دارد؟</div><div class="choices">${choices.map(v=>`<button class="choice" onclick="checkSound(${v},${idx},this)"><b>${alphabet[v].l}</b></button>`).join("")}</div><div class="feedback" id="soundFeedback"></div><div class="actions"><button class="secondary" onclick="renderSounds()">🔄 صدای تازه</button></div></section>`);
+}
+function checkSound(v,a,el){if(v===a){el.classList.add("correct");$("soundFeedback").textContent="آفرین! گوش‌های تیز و دقیقی داری!";state.learnedLetters.includes(alphabet[a].l)||state.learnedLetters.push(alphabet[a].l);save();setTimeout(()=>award(1),450);}else{el.classList.add("wrong");$("soundFeedback").textContent="دوباره گوش کن؛ می‌توانی پیدایش کنی!";}}
+function renderDraw(){
+ const a=alphabet[state.drawIndex%alphabet.length];
+ setScreen("🎨 نقاشی حروف","با انگشتت روی صفحه حرف را بکش.",`
+ <section class="panel intro"><div class="big-icon">🖍️</div><h3>کارگاه نقاشی حروف</h3><p>به شکل کمرنگ نگاه کن و با انگشت روی آن بکش. لازم نیست کاملاً شبیه نمونه شود؛ تمرین کردن مهم است.</p></section>
+ <section class="panel" style="margin-top:13px;text-align:center"><div class="learn-symbol" style="font-size:45px">${a.l} <small style="font-size:15px;color:#7580a0">حرف ${a.name}</small></div><div class="draw-wrap"><canvas id="drawCanvas" width="900" height="500" aria-label="محل نقاشی حرف"></canvas></div><div class="actions"><button class="secondary" onclick="clearCanvas()">🧽 پاک کردن</button><button class="primary" onclick="nextDraw()">⭐ حرف بعدی</button><button class="secondary green" onclick="speak('حرف ${a.name}')">🔊 شنیدن</button></div></section>`);
+ initCanvas(a.l);
+}
+let drawing=false,ctx=null;
+function initCanvas(letter){
+ const c=$("drawCanvas");if(!c)return;ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+ ctx.fillStyle="#f8f7ff";ctx.fillRect(0,0,c.width,c.height);ctx.fillStyle="#e1dcf4";ctx.font="bold 300px Vazirmatn, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(letter,450,255);
+ ctx.lineWidth=20;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#7659d8";
+ const pos=e=>{const r=c.getBoundingClientRect();const p=e.touches?e.touches[0]:e;return{x:(p.clientX-r.left)*c.width/r.width,y:(p.clientY-r.top)*c.height/r.height};};
+ const start=e=>{e.preventDefault();drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);};
+ const move=e=>{if(!drawing)return;e.preventDefault();const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();};
+ const end=()=>{drawing=false;};
+ c.onpointerdown=start;c.onpointermove=move;c.onpointerup=end;c.onpointerleave=end;c.onpointercancel=end;
+}
+function clearCanvas(){const c=$("drawCanvas");if(c)initCanvas(alphabet[state.drawIndex%alphabet.length].l);}
+function nextDraw(){state.drawIndex=(state.drawIndex+1)%alphabet.length;renderDraw();}
+function renderCastle(){
+ const letters=state.learnedLetters.length,numbers=state.learnedNumbers.length;
+ setScreen("🏰 قلعه دانایی","هرچه بیشتر یاد بگیری، قلعه بزرگ‌تر می‌شود.",`
+ <section class="panel reward"><div class="trophy">🏰✨</div><h3>قلعه قهرمان کوچولو</h3><p>تو تا امروز ${toFa(state.stars)} ستاره گرفته‌ای. هر تمرین تو را یک قدم جلوتر می‌برد.</p><div class="progress"><span style="width:${Math.min(100,(letters/32)*100)}%"></span></div><p>حروفی که تمرین کرده‌ای: ${toFa(letters)} از ۳۲</p><div class="progress"><span style="width:${Math.min(100,(numbers/21)*100)}%"></span></div><p>عددهایی که تمرین کرده‌ای: ${toFa(numbers)} از ۲۱</p><div class="actions"><button class="primary" onclick="startMixed()">🎯 ماموریت ترکیبی</button><button class="secondary" onclick="resetProgress()">پاک کردن پیشرفت</button></div></section>
+ <section id="mixedArea"></section>`);
+}
+function startMixed(){
+ const isLetter=Math.random()<.5;
+ if(isLetter){const idx=Math.floor(Math.random()*alphabet.length),a=alphabet[idx];const opts=new Set([idx]);while(opts.size<4)opts.add(Math.floor(Math.random()*alphabet.length));const arr=[...opts].sort(()=>Math.random()-.5);
+ $("mixedArea").innerHTML=`<section class="panel" style="margin-top:13px;text-align:center"><div class="quiz-question">${a.pic}<br>کدام حرف، اول کلمه «${a.word}» است؟</div><div class="choices">${arr.map(v=>`<button class="choice" onclick="mixedCheck(${v},${idx},this,'letter')"><b>${alphabet[v].l}</b></button>`).join("")}</div><div class="feedback" id="mixedFeedback"></div></section>`;
+ }else{const n=Math.floor(Math.random()*10)+1;const opts=new Set([n]);while(opts.size<4)opts.add(Math.floor(Math.random()*10)+1);const arr=[...opts].sort(()=>Math.random()-.5);
+ $("mixedArea").innerHTML=`<section class="panel" style="margin-top:13px;text-align:center"><div class="quiz-question">${Array.from({length:n},(_,i)=>emojiCounts[i]).join(" ")}<br>چند تاست؟</div><div class="choices">${arr.map(v=>`<button class="choice" onclick="mixedCheck(${v},${n},this,'number')"><b>${toFa(v)}</b></button>`).join("")}</div><div class="feedback" id="mixedFeedback"></div></section>`;}
+}
+function mixedCheck(v,a,el,type){if(v===a){el.classList.add("correct");$("mixedFeedback").textContent="ماموریت با موفقیت انجام شد! 🏆";state.badges++;save();setTimeout(()=>award(2),450);}else{el.classList.add("wrong");$("mixedFeedback").textContent="اشکالی ندارد؛ یک بار دیگر فکر کن."}}
+function resetProgress(){if(confirm("پیشرفت ذخیره‌شده پاک شود؟")){state.stars=0;state.badges=0;state.learnedLetters=[];state.learnedNumbers=[];save();renderCastle();}}
+updateStats();
+
+/* اتصال اختیاری به دکمه بازگشت میزبان ایتا؛ در مرورگر عادی نیز بازی کار می‌کند. */
+(function setupHostBackButton(){
+ let host=null;
+ if(window.Eitaa && window.Eitaa.WebApp)host=window.Eitaa.WebApp;
+ else if(window.EitaaWebApp)host=window.EitaaWebApp;
+ else if(window.Telegram && window.Telegram.WebApp)host=window.Telegram.WebApp;
+ if(!host)return;
+ try{if(typeof host.ready==="function")host.ready();}catch(e){}
+ const back=host.BackButton;
+ if(back && typeof back.onClick==="function"){
+   const sync=()=>{try{if(currentWorld){back.show&&back.show();}else{back.hide&&back.hide();}}catch(e){}};
+   back.onClick(()=>{if(currentWorld)goHome();});
+   sync();
+   const observer=new MutationObserver(sync);observer.observe($("home"),{attributes:true,attributeFilter:["style"]});observer.observe($("screen"),{attributes:true,attributeFilter:["style"]});
+ }
+})();
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&window.speechSynthesis)window.speechSynthesis.cancel();});
+</script>
+</body>
+</html>'''
+
+path = Path("/mnt/data/arian_kids_learning_game.html")
+path.write_text(html, encoding="utf-8")
+print(f"فایل HTML آماده شد: {path.name} — {len(html):,} کاراکتر")
