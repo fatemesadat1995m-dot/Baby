@@ -1,0 +1,808 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#29245f">
+<title>ماجراجویی در سرزمین رنگین‌کمان</title>
+
+<style>
+:root{
+ --navy:#29245f;
+ --purple:#7656d9;
+ --pink:#ff75a0;
+ --yellow:#ffd45e;
+ --blue:#65c9f2;
+ --green:#65d5a0;
+ --paper:#fffdf8;
+ --ink:#39345f;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Tahoma,Arial,sans-serif;
+ color:var(--ink);
+ background:
+ radial-gradient(circle at 10% 10%,#ffe4ee 0,transparent 28%),
+ radial-gradient(circle at 90% 15%,#d9f4ff 0,transparent 30%),
+ linear-gradient(135deg,#fff8e9,#f2eaff 55%,#e8f9ff);
+ min-height:100vh;
+}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid #25205e;outline-offset:3px}
+.topbar{
+ position:sticky;top:0;z-index:10;
+ display:flex;align-items:center;justify-content:space-between;
+ gap:12px;flex-wrap:wrap;padding:12px 4%;
+ background:#fffdf2ed;backdrop-filter:blur(12px);
+ box-shadow:0 4px 18px #37305b18;
+}
+.brand{font-size:19px;font-weight:900;color:var(--navy)}
+.top-actions{display:flex;gap:7px;flex-wrap:wrap}
+.top-btn{
+ border:0;border-radius:14px;padding:10px 12px;
+ background:#eee8ff;color:#51409c;font-weight:bold;
+}
+main{width:min(1100px,94%);margin:auto;padding:20px 0 45px}
+.screen{display:none}
+.screen.active{display:block;animation:enter .35s ease}
+@keyframes enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.hero{
+ position:relative;overflow:hidden;text-align:center;
+ padding:30px 15px 25px;border-radius:30px;
+ background:linear-gradient(125deg,#fff,#fff6d8 50%,#f3eaff);
+ box-shadow:0 12px 30px #54418c16;
+}
+.hero:before,.hero:after{
+ content:"✦";position:absolute;color:#ffbd45;font-size:35px;
+}
+.hero:before{top:18px;right:8%}
+.hero:after{bottom:15px;left:8%;color:#ff81a8}
+.hero-character{font-size:78px;filter:drop-shadow(0 7px 3px #0001)}
+.hero h1{font-size:clamp(25px,5vw,40px);color:var(--navy);margin:8px 0}
+.hero p{line-height:2;color:#716b8c;margin:8px 0}
+.worlds{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:17px;margin-top:22px;
+}
+.world{
+ position:relative;overflow:hidden;text-align:right;
+ border:0;border-radius:25px;padding:20px;min-height:180px;
+ box-shadow:0 9px 22px #51418a19;
+ transition:transform .2s,box-shadow .2s;color:var(--navy);
+}
+.world:hover{transform:translateY(-5px);box-shadow:0 14px 28px #51418a28}
+.world .emoji{font-size:49px;display:block;margin-bottom:8px}
+.world h3{font-size:20px;margin:5px 0}
+.world p{font-size:13px;line-height:1.9;margin:5px 0;color:#6b6680}
+.world .go{position:absolute;left:17px;bottom:15px;font-size:23px}
+.world.purple{background:linear-gradient(135deg,#eee6ff,#d9ccff)}
+.world.yellow{background:linear-gradient(135deg,#fff5cf,#ffe3a2)}
+.world.green{background:linear-gradient(135deg,#e1ffed,#bdf2d1)}
+.world.blue{background:linear-gradient(135deg,#e2f8ff,#bcecff)}
+.world.pink{background:linear-gradient(135deg,#ffe6ef,#ffcbdc)}
+.world.orange{background:linear-gradient(135deg,#fff0df,#ffd5ad)}
+.section-head{
+ display:flex;align-items:center;justify-content:space-between;
+ gap:10px;flex-wrap:wrap;margin:8px 0 14px;
+}
+.back{
+ border:0;border-radius:14px;background:#fff;color:#5a479d;
+ padding:11px 15px;font-weight:bold;box-shadow:0 3px 12px #51418a12;
+}
+.panel{
+ background:#fffdfb;border:1px solid #ffffff;
+ border-radius:27px;padding:clamp(17px,4vw,32px);
+ box-shadow:0 12px 32px #493b8018;
+ text-align:center;
+}
+.panel-title{font-size:clamp(22px,4vw,30px);color:var(--navy);margin:5px 0 12px}
+.subtext{font-size:14px;line-height:2;color:#79728d}
+.progress-track{height:12px;border-radius:20px;background:#eeeaf7;overflow:hidden;margin:17px 0}
+.progress-fill{height:100%;width:0;background:linear-gradient(90deg,#ff85a9,#8b6de8,#65c9f2);transition:width .3s}
+.score-line{font-weight:bold;color:#6c54bd}
+.question{font-size:clamp(22px,4vw,30px);line-height:1.9;font-weight:900;margin:15px 0;color:#39345f}
+.big-number{font-size:clamp(72px,13vw,112px);font-weight:1000;color:#7054d4;line-height:1.2}
+.count-area{
+ display:flex;align-items:center;justify-content:center;flex-wrap:wrap;
+ gap:7px;max-width:620px;min-height:95px;margin:12px auto;
+ padding:10px;border-radius:22px;background:#fff8df;
+}
+.count-item{font-size:clamp(29px,6vw,47px);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+.answers{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;max-width:500px;margin:20px auto;
+}
+.answer{
+ min-height:68px;border:3px solid #e8e0ff;border-radius:18px;
+ background:#f7f3ff;color:#5944ad;font-size:26px;font-weight:bold;
+ transition:.15s;
+}
+.answer:active{transform:scale(.97)}
+.answer.correct{background:#dff9e8;border-color:#50c986;color:#247d4b}
+.answer.wrong{background:#ffe5e5;border-color:#f07979;color:#b43e3e}
+.answer:disabled{cursor:default}
+.feedback{min-height:36px;font-weight:bold;font-size:17px;line-height:1.9}
+.action-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:17px}
+.primary,.secondary{
+ border:0;border-radius:15px;padding:12px 19px;font-weight:bold;font-size:15px;
+}
+.primary{background:linear-gradient(135deg,#8062e2,#6048bd);color:white;box-shadow:0 5px 12px #6048bd30}
+.secondary{background:#f0ebff;color:#5843a9}
+.letter-list{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));
+ gap:12px;margin:18px 0;
+}
+.word-card{
+ border:2px solid #eee6ff;border-radius:18px;background:#fffaff;
+ padding:14px 8px;min-height:110px;
+}
+.word{font-size:clamp(27px,5vw,37px);font-weight:900;direction:rtl}
+.word-char{display:inline-block;cursor:pointer;border-radius:9px;padding:1px 2px}
+.word-char.target{color:#e33c83;background:#ffe4ef}
+.word-char.circled{outline:3px solid #ed5a9a;border-radius:50%;background:#ffe4ef}
+.word-card small{display:block;margin-top:8px;color:#8b839b}
+.letter-practice{
+ background:#f8f4ff;border-radius:20px;padding:15px;margin-top:15px;
+}
+.practice-letter{font-size:75px;color:#7555d5;font-weight:1000}
+.canvas-wrap{
+ width:100%;height:min(45vh,350px);min-height:210px;
+ border:3px dashed #cbbcf5;border-radius:18px;background:#fff;
+ overflow:hidden;
+}
+#letterCanvas,#drawCanvas{width:100%;height:100%;display:block;touch-action:none}
+.draw-panel{background:#fff;border-radius:20px;padding:12px}
+.draw-wrap{
+ width:100%;height:min(64vh,570px);min-height:330px;
+ border:3px solid #e5dcff;border-radius:19px;overflow:hidden;background:white;
+}
+.palette{display:flex;justify-content:center;align-items:center;gap:11px;flex-wrap:wrap;margin:15px 0}
+.color-dot{
+ width:38px;height:38px;border-radius:50%;border:3px solid white;
+ box-shadow:0 0 0 1px #bbb;
+}
+.color-dot.selected{outline:3px solid #5743ba;outline-offset:3px}
+.range-row{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:10px}
+input[type=range]{accent-color:#7656d9;width:150px}
+.mascot-message{
+ margin:15px auto 0;padding:12px 16px;max-width:620px;
+ background:#fff3d3;border-radius:17px;color:#65502b;line-height:1.9;
+}
+footer{text-align:center;color:#938ba7;font-size:12px;padding:20px}
+@media(min-width:700px){
+ .hero{padding:42px}
+ .world{min-height:195px}
+}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+ <div class="brand">🌈 سرزمین رنگین‌کمان</div>
+ <div class="top-actions">
+  <button class="top-btn" id="soundBtn" onclick="enableSound()">🔊 فعال‌کردن صدا</button>
+  <button class="top-btn" id="musicBtn" onclick="toggleMusic()">🎵 موسیقی خاموش</button>
+  <button class="top-btn" id="voiceBtn" onclick="toggleVoice()">🗣 مربی روشن</button>
+ </div>
+</header>
+
+<main>
+<section id="home" class="screen active">
+ <div class="hero">
+  <div class="hero-character">🦊🌟</div>
+  <h1>سلام قهرمان کوچولو!</h1>
+  <p>من روباه کوچولو هستم! بیا با هم به سرزمین بازی و یادگیری سفر کنیم.</p>
+  <div class="mascot-message">🎁 هر بازی یک ماجراجویی تازه است. آماده‌ای؟</div>
+ </div>
+
+ <div class="worlds">
+  <button class="world purple" onclick="startNumbers()">
+   <span class="emoji">🍎</span><h3>جزیره شمارش</h3>
+   <p>عددها را ببین، میوه‌ها را بشمار و جواب را پیدا کن.</p>
+   <span class="go">➜</span>
+  </button>
+  <button class="world yellow" onclick="startLetters()">
+   <span class="emoji">🔤</span><h3>جنگل حروف</h3>
+   <p>حروف را در کلمه‌ها پیدا کن و دورشان خط بکش.</p>
+   <span class="go">➜</span>
+  </button>
+  <button class="world green" onclick="openDrawing()">
+   <span class="emoji">🖍️</span><h3>کارگاه نقاشی</h3>
+   <p>مدادرنگی مورد علاقه‌ات را انتخاب کن و نقاشی بکش.</p>
+   <span class="go">➜</span>
+  </button>
+ </div>
+</section>
+
+<section id="game" class="screen">
+ <div class="section-head">
+  <button class="back" onclick="goHome()">⬅ خانه</button>
+  <div class="score-line">⭐ ستاره‌ها: <span id="score">۰</span></div>
+ </div>
+ <div class="panel">
+  <div class="progress-track"><div class="progress-fill" id="progress"></div></div>
+  <div id="question" class="question"></div>
+  <div id="numberArea"></div>
+  <div id="answers" class="answers"></div>
+  <div id="feedback" class="feedback"></div>
+  <div class="action-row">
+   <button class="secondary" onclick="repeatQuestion()">🔊 دوباره بگو</button>
+   <button class="secondary" onclick="goHome()">🏠 برگشت به خانه</button>
+  </div>
+ </div>
+</section>
+
+<section id="letters" class="screen">
+ <div class="section-head">
+  <button class="back" onclick="goHome()">⬅ خانه</button>
+  <div class="score-line">🌳 جنگل حروف</div>
+ </div>
+ <div class="panel">
+  <h2 class="panel-title" id="letterHeading">حرف را پیدا کن!</h2>
+  <p class="subtext">روی حرف صورتی هر کلمه بزن تا دورش دایره کشیده شود.</p>
+  <div id="wordList" class="letter-list"></div>
+  <div class="letter-practice">
+   <p>حالا خودت حرف را روی این تخته تمرین کن:</p>
+   <div class="practice-letter" id="practiceLetter">آ</div>
+   <div class="canvas-wrap"><canvas id="letterCanvas"></canvas></div>
+   <div class="action-row">
+    <button class="secondary" onclick="clearLetterBoard()">پاک کردن تخته</button>
+    <button class="primary" onclick="nextLetter()">حرف بعدی ➜</button>
+   </div>
+   <div class="feedback" id="letterFeedback"></div>
+  </div>
+ </div>
+</section>
+
+<section id="drawing" class="screen">
+ <div class="section-head">
+  <button class="back" onclick="goHome()">⬅ خانه</button>
+  <div class="score-line">🎨 کارگاه هنرمند کوچولو</div>
+ </div>
+ <div class="panel">
+  <h2 class="panel-title">دفتر نقاشی من</h2>
+  <p class="subtext">یک رنگ انتخاب کن و شاهکار خودت را بکش!</p>
+  <div class="palette" id="palette"></div>
+  <div class="range-row">
+   <label for="brushSize">اندازه مداد:</label>
+   <input id="brushSize" type="range" min="2" max="25" value="6">
+   <span id="brushLabel">۶</span>
+  </div>
+  <div class="draw-panel">
+   <div class="draw-wrap"><canvas id="drawCanvas"></canvas></div>
+  </div>
+  <div class="action-row">
+   <button class="secondary" onclick="useEraser()">🧽 پاک‌کن</button>
+   <button class="secondary" onclick="clearDrawing()">🗑 پاک کردن صفحه</button>
+   <button class="primary" onclick="goHome()">⭐ تمام شد</button>
+  </div>
+ </div>
+</section>
+
+<section id="finish" class="screen">
+ <div class="panel">
+  <div style="font-size:85px">🏆</div>
+  <h1 class="panel-title">آفرین قهرمان!</h1>
+  <p class="question">تو این ماجراجویی را تمام کردی!</p>
+  <h2>ستاره‌های تو: <span id="finalScore">۰</span> ⭐</h2>
+  <button class="primary" onclick="goHome()">🏠 بازگشت به سرزمین بازی</button>
+ </div>
+</section>
+</main>
+<footer>ساخته‌شده با عشق به یادگیری و خلاقیت کودکان 🌈</footer>
+
+<script>
+"use strict";
+
+/* ابزارهای اصلی و مدیریت صفحه */
+const $ = id => document.getElementById(id);
+let currentScreen = "home";
+let pageStack = [];
+let soundEnabled = false;
+let voiceEnabled = true;
+let musicEnabled = false;
+let audioContext = null;
+let musicTimer = null;
+let musicStep = 0;
+let gameMode = "numbers";
+let questions = [];
+let questionIndex = 0;
+let score = 0;
+let answered = false;
+let answerTimer = null;
+
+function renderScreen(name){
+ document.querySelectorAll(".screen").forEach(el=>el.classList.remove("active"));
+ const target = $(name);
+ if(!target) return;
+ target.classList.add("active");
+ currentScreen = name;
+ if(name === "drawing") setTimeout(resizeDrawCanvas,50);
+ if(name === "letters") setTimeout(resizeLetterCanvas,50);
+}
+
+function navigate(name){
+ if(name === currentScreen) return;
+ pageStack.push(currentScreen);
+ history.pushState({kidsGame:true,screen:name},"","#"+name);
+ renderScreen(name);
+}
+
+function goHome(){
+ clearTimeout(answerTimer);
+ if("speechSynthesis" in window) window.speechSynthesis.cancel();
+ if(currentScreen !== "home" && pageStack.length){
+  history.back();
+ }else{
+  renderScreen("home");
+ }
+}
+
+history.replaceState({kidsGame:true,screen:"home"},"",location.href);
+
+window.addEventListener("popstate",event=>{
+ const name = event.state && event.state.kidsGame ? event.state.screen : "home";
+ if(pageStack.length) pageStack.pop();
+ renderScreen(name || "home");
+});
+
+/* صدا و موسیقی */
+function getAudio(){
+ if(!audioContext){
+  const AudioClass = window.AudioContext || window.webkitAudioContext;
+  if(AudioClass) audioContext = new AudioClass();
+ }
+ if(audioContext && audioContext.state === "suspended"){
+  audioContext.resume().catch(()=>{});
+ }
+ return audioContext;
+}
+
+function tone(freq,duration,type="sine",volume=.08,delay=0){
+ const ctx = getAudio();
+ if(!ctx) return;
+ const osc = ctx.createOscillator();
+ const gain = ctx.createGain();
+ osc.type = type;
+ osc.frequency.setValueAtTime(freq,ctx.currentTime+delay);
+ gain.gain.setValueAtTime(.001,ctx.currentTime+delay);
+ gain.gain.exponentialRampToValueAtTime(volume,ctx.currentTime+delay+.025);
+ gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+delay+duration);
+ osc.connect(gain);
+ gain.connect(ctx.destination);
+ osc.start(ctx.currentTime+delay);
+ osc.stop(ctx.currentTime+delay+duration+.04);
+}
+
+function enableSound(){
+ soundEnabled = true;
+ getAudio();
+ $("soundBtn").textContent = "🔊 صدا فعال است";
+ tone(523,.12);
+ tone(659,.15,"sine",.08,.14);
+ say("سلام قهرمان کوچولو! صدای بازی روشن شد.");
+}
+
+function toggleMusic(){
+ getAudio();
+ soundEnabled = true;
+ musicEnabled = !musicEnabled;
+ $("musicBtn").textContent = musicEnabled ? "🔇 قطع موسیقی" : "🎵 موسیقی خاموش";
+ if(musicEnabled) startMusic();
+ else stopMusic();
+}
+
+function startMusic(){
+ stopMusic();
+ const melody = [392,494,587,494,440,523,659,523,392,440,523,587];
+ musicTimer = setInterval(()=>{
+  if(!musicEnabled || !soundEnabled) return;
+  tone(melody[musicStep % melody.length],.28,"sine",.025);
+  musicStep++;
+ },430);
+}
+
+function stopMusic(){
+ if(musicTimer !== null){
+  clearInterval(musicTimer);
+  musicTimer = null;
+ }
+}
+
+function correctSound(){
+ if(!soundEnabled) return;
+ tone(660,.14);
+ tone(880,.25,"sine",.09,.14);
+}
+
+function wrongSound(){
+ if(!soundEnabled) return;
+ tone(190,.25,"triangle",.09);
+ tone(140,.3,"triangle",.08,.2);
+}
+
+function toggleVoice(){
+ voiceEnabled = !voiceEnabled;
+ $("voiceBtn").textContent = voiceEnabled ? "🗣 مربی روشن" : "🔇 مربی خاموش";
+ if(!voiceEnabled && "speechSynthesis" in window){
+  speechSynthesis.cancel();
+ }
+ if(voiceEnabled) say("مربی دوباره روشن شد!");
+}
+
+function say(message){
+ if(!voiceEnabled || !("speechSynthesis" in window)) return;
+ speechSynthesis.cancel();
+ const utterance = new SpeechSynthesisUtterance(message);
+ utterance.lang = "fa-IR";
+ utterance.rate = .86;
+ utterance.pitch = 1.08;
+ utterance.volume = 1;
+ const voices = speechSynthesis.getVoices();
+ const persianVoice = voices.find(v=>v.lang.toLowerCase().startsWith("fa"));
+ if(persianVoice) utterance.voice = persianVoice;
+ speechSynthesis.speak(utterance);
+}
+
+/* ابزارهای عمومی */
+function fa(value){
+ return Number(value).toLocaleString("fa-IR");
+}
+function shuffle(array){
+ const result = [...array];
+ for(let i=result.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [result[i],result[j]]=[result[j],result[i]];
+ }
+ return result;
+}
+
+/* جزیره شمارش: تعداد شکل‌ها دقیقاً برابر عدد است */
+const numberData = [
+ {n:1,name:"یک",icon:"🍎",thing:"سیب"},
+ {n:2,name:"دو",icon:"🌸",thing:"گل"},
+ {n:3,name:"سه",icon:"⭐",thing:"ستاره"},
+ {n:4,name:"چهار",icon:"🦋",thing:"پروانه"},
+ {n:5,name:"پنج",icon:"🍓",thing:"توت‌فرنگی"},
+ {n:6,name:"شش",icon:"🌼",thing:"گل"},
+ {n:7,name:"هفت",icon:"🐞",thing:"کفشدوزک"},
+ {n:8,name:"هشت",icon:"🍊",thing:"پرتقال"},
+ {n:9,name:"نه",icon:"🐠",thing:"ماهی"},
+ {n:10,name:"ده",icon:"🍎",thing:"سیب"}
+];
+const persianDigits = ["۱","۲","۳","۴","۵","۶","۷","۸","۹","۱۰"];
+
+function startNumbers(){
+ gameMode = "numbers";
+ questions = shuffle(numberData);
+ questionIndex = 0;
+ score = 0;
+ $("score").textContent = fa(score);
+ navigate("game");
+ renderNumberQuestion();
+ say("به جزیره شمارش خوش آمدی! شکل‌ها را بشمار.");
+}
+
+function renderNumberQuestion(){
+ clearTimeout(answerTimer);
+ answered = false;
+ if(questionIndex >= questions.length){
+  finishGame();
+  return;
+ }
+ const q = questions[questionIndex];
+ $("progress").style.width = (questionIndex/questions.length*100)+"%";
+ $("feedback").textContent = "";
+ $("question").textContent = "این عدد چند تا شکل دارد؟ بشمار!";
+ $("numberArea").innerHTML =
+  '<div class="big-number">'+persianDigits[q.n-1]+'</div>'+
+  '<div class="count-area" aria-label="تعداد شکل‌ها">'+
+  Array.from({length:q.n},()=>'<span class="count-item">'+q.icon+'</span>').join("")+
+  '</div>'+
+  '<div class="subtext">این‌ها را بشمار: '+q.thing+'</div>';
+ $("answers").innerHTML = "";
+ const alternatives = shuffle([
+  q.n,
+  ...shuffle(numberData.map(x=>x.n).filter(n=>n!==q.n)).slice(0,3)
+ ]);
+ alternatives.forEach(n=>{
+  const button = document.createElement("button");
+  button.className = "answer";
+  button.textContent = fa(n);
+  button.addEventListener("click",()=>checkNumber(button,n,q.n));
+  $("answers").appendChild(button);
+ });
+}
+
+function checkNumber(button,chosen,correct){
+ if(answered) return;
+ answered = true;
+ document.querySelectorAll("#answers .answer").forEach(el=>{
+  el.disabled = true;
+  if(el.textContent === fa(correct)) el.classList.add("correct");
+ });
+ if(chosen === correct){
+  score += 10;
+  $("score").textContent = fa(score);
+  $("feedback").textContent = "آفرین! دقیقاً "+fa(correct)+" تا بود! 🌟";
+  $("feedback").style.color = "#26804d";
+  correctSound();
+  say("آفرین! درست شمردی!");
+  answerTimer = setTimeout(()=>{
+   questionIndex++;
+   renderNumberQuestion();
+  },1800);
+ }else{
+  button.classList.add("wrong");
+  $("feedback").textContent = "اشکالی نداره! جواب درست "+fa(correct)+" بود.";
+  $("feedback").style.color = "#b43e3e";
+  wrongSound();
+  say("اشکالی نداره. دوباره تمرین می‌کنیم. جواب درست "+fa(correct)+" است.");
+  answerTimer = setTimeout(()=>{
+   questionIndex++;
+   renderNumberQuestion();
+  },2800);
+ }
+}
+
+function repeatQuestion(){
+ if(gameMode === "numbers" && questions[questionIndex]){
+  const q = questions[questionIndex];
+  say("عدد "+q.name+" را ببین و شکل‌ها را بشمار.");
+ }
+}
+
+function finishGame(){
+ $("progress").style.width = "100%";
+ $("finalScore").textContent = fa(score);
+ navigate("finish");
+ correctSound();
+ say("آفرین قهرمان! ماجراجویی تمام شد!");
+}
+
+/* جنگل حروف */
+const alphabet = [
+ ["آ",["آب","آسمان","آهو"]],
+ ["ا",["ابر","انار","استکان"]],
+ ["ب",["بابا","باد","باران"]],
+ ["پ",["پروانه","پنیر","پرنده"]],
+ ["ت",["توپ","توت","تاب"]],
+ ["ث",["ثریا","مثلث","ثانیه"]],
+ ["ج",["جوجه","جارو","جنگل"]],
+ ["چ",["چتر","چشم","چمن"]],
+ ["ح",["حوض","حباب","حیاط"]],
+ ["خ",["خرگوش","خانه","خورشید"]],
+ ["د",["درخت","دست","دریا"]],
+ ["ذ",["ذرت","ذره","لذت"]],
+ ["ر",["رنگ","روباه","راه"]],
+ ["ز",["زرافه","زنبور","زمین"]],
+ ["ژ",["ژاله","مژه","ماژیک"]],
+ ["س",["سیب","سبد","سلام"]],
+ ["ش",["شیر","شانه","شمع"]],
+ ["ص",["صابون","صدا","صبح"]],
+ ["ض",["وضو","حوض","مریض"]],
+ ["ط",["طوطی","طناب","طبیعت"]],
+ ["ظ",["ظرف","ناظر","حافظ"]],
+ ["ع",["عروسک","عسل","عینک"]],
+ ["غ",["غنچه","غذا","باغ"]],
+ ["ف",["فیل","فانوس","فرفره"]],
+ ["ق",["قاشق","قوری","قلم"]],
+ ["ک",["کتاب","کبوتر","کلاه"]],
+ ["گ",["گل","گربه","گلابی"]],
+ ["ل",["لاله","لباس","لانه"]],
+ ["م",["ماهی","مادر","مداد"]],
+ ["ن",["نان","نقاشی","نردبان"]],
+ ["و",["ورزش","وان","موز"]],
+ ["ه",["هوا","هویج","ماه"]],
+ ["ی",["یاس","یخ","یوزپلنگ"]]
+];
+let letterIndex = 0;
+
+function startLetters(){
+ letterIndex = 0;
+ navigate("letters");
+ renderLetter();
+ say("به جنگل حروف خوش آمدی!");
+}
+
+function renderLetter(){
+ const entry = alphabet[letterIndex];
+ const letter = entry[0];
+ $("letterHeading").textContent = "حرف «"+letter+"» را پیدا کن!";
+ $("practiceLetter").textContent = letter;
+ $("wordList").innerHTML = "";
+ entry[1].forEach(word=>{
+  const card = document.createElement("div");
+  card.className = "word-card";
+  const wordEl = document.createElement("div");
+  wordEl.className = "word";
+  [...word].forEach(char=>{
+   const span = document.createElement("span");
+   span.className = "word-char"+(char===letter ? " target" : "");
+   span.textContent = char;
+   if(char===letter){
+    span.title = "برای دورگیری لمس کن";
+    span.addEventListener("click",()=>{
+     span.classList.toggle("circled");
+     say("آفرین! حرف "+letter);
+    });
+   }
+   wordEl.appendChild(span);
+  });
+  const small = document.createElement("small");
+  small.textContent = word;
+  card.appendChild(wordEl);
+  card.appendChild(small);
+  $("wordList").appendChild(card);
+ });
+ $("letterFeedback").textContent = "حرف صورتی را لمس کن تا دورش خط بیفتد؛ بعد روی تخته تمرین کن.";
+ clearLetterBoard();
+ say("حرف "+letter+" را در کلمه‌ها پیدا کن.");
+}
+
+function nextLetter(){
+ letterIndex = (letterIndex+1)%alphabet.length;
+ renderLetter();
+}
+
+const letterCanvas = $("letterCanvas");
+const letterCtx = letterCanvas.getContext("2d");
+let letterDrawing = false;
+
+function resizeCanvasPreserving(canvas,ctx,height){
+ const rect = canvas.getBoundingClientRect();
+ const dpr = Math.max(1,window.devicePixelRatio||1);
+ const old = document.createElement("canvas");
+ old.width = canvas.width;
+ old.height = canvas.height;
+ if(old.width && old.height){
+  old.getContext("2d").drawImage(canvas,0,0);
+ }
+ canvas.width = Math.round(rect.width*dpr);
+ canvas.height = Math.round(height*dpr);
+ ctx.setTransform(dpr,0,0,dpr,0,0);
+ if(old.width && old.height){
+  ctx.drawImage(old,0,0,rect.width,height);
+ }
+}
+
+function resizeLetterCanvas(){
+ resizeCanvasPreserving(letterCanvas,letterCtx,letterCanvas.clientHeight || 230);
+ letterCtx.lineCap = "round";
+ letterCtx.lineJoin = "round";
+}
+
+function clearLetterBoard(){
+ letterCtx.clearRect(0,0,letterCanvas.width,letterCanvas.height);
+}
+
+function pointOnCanvas(event,canvas){
+ const rect = canvas.getBoundingClientRect();
+ return {x:event.clientX-rect.left,y:event.clientY-rect.top};
+}
+
+letterCanvas.addEventListener("pointerdown",event=>{
+ letterDrawing = true;
+ letterCanvas.setPointerCapture(event.pointerId);
+ const p = pointOnCanvas(event,letterCanvas);
+ letterCtx.beginPath();
+ letterCtx.moveTo(p.x,p.y);
+});
+letterCanvas.addEventListener("pointermove",event=>{
+ if(!letterDrawing) return;
+ const p = pointOnCanvas(event,letterCanvas);
+ letterCtx.strokeStyle = "#7656d9";
+ letterCtx.lineWidth = 5;
+ letterCtx.lineTo(p.x,p.y);
+ letterCtx.stroke();
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>{
+ letterCanvas.addEventListener(type,()=>{letterDrawing=false});
+});
+
+/* کارگاه نقاشی */
+const drawCanvas = $("drawCanvas");
+const drawCtx = drawCanvas.getContext("2d");
+let drawing = false;
+let selectedColor = "#e53935";
+let eraser = false;
+const paletteColors = [
+ "#e53935","#ff8a00","#ffd600","#43a047",
+ "#00acc1","#2196f3","#3949ab","#8e24aa",
+ "#ec407a","#795548","#292929","#ffffff"
+];
+
+function createPalette(){
+ $("palette").innerHTML = "";
+ paletteColors.forEach(color=>{
+  const button = document.createElement("button");
+  button.className = "color-dot";
+  button.style.background = color;
+  button.dataset.color = color;
+  button.setAttribute("aria-label","انتخاب رنگ");
+  button.addEventListener("click",()=>{
+   selectedColor = color;
+   eraser = false;
+   updatePalette();
+  });
+  $("palette").appendChild(button);
+ });
+ updatePalette();
+}
+
+function updatePalette(){
+ document.querySelectorAll(".color-dot").forEach(button=>{
+  button.classList.toggle("selected",!eraser && button.dataset.color===selectedColor);
+ });
+}
+
+function useEraser(){
+ eraser = true;
+ updatePalette();
+}
+
+function resizeDrawCanvas(){
+ resizeCanvasPreserving(drawCanvas,drawCtx,drawCanvas.clientHeight || 400);
+ drawCtx.lineCap = "round";
+ drawCtx.lineJoin = "round";
+}
+
+drawCanvas.addEventListener("pointerdown",event=>{
+ drawing = true;
+ drawCanvas.setPointerCapture(event.pointerId);
+ const p = pointOnCanvas(event,drawCanvas);
+ drawCtx.beginPath();
+ drawCtx.moveTo(p.x,p.y);
+});
+drawCanvas.addEventListener("pointermove",event=>{
+ if(!drawing) return;
+ const p = pointOnCanvas(event,drawCanvas);
+ const size = Number($("brushSize").value);
+ drawCtx.lineWidth = eraser ? size*3 : size;
+ drawCtx.strokeStyle = eraser ? "#ffffff" : selectedColor;
+ drawCtx.lineTo(p.x,p.y);
+ drawCtx.stroke();
+});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>{
+ drawCanvas.addEventListener(type,()=>{drawing=false});
+});
+
+function clearDrawing(){
+ drawCtx.clearRect(0,0,drawCanvas.width,drawCanvas.height);
+}
+
+$("brushSize").addEventListener("input",()=>{
+ $("brushLabel").textContent = fa($("brushSize").value);
+});
+
+function openDrawing(){
+ navigate("drawing");
+}
+
+/* کنترل صفحه‌کلید کامپیوتر */
+document.addEventListener("keydown",event=>{
+ if(currentScreen==="game"){
+  if(event.key==="Escape"){
+   goHome();
+  }
+  if(["1","2","3","4"].includes(event.key)){
+   const index = Number(event.key)-1;
+   const buttons = document.querySelectorAll("#answers .answer");
+   if(buttons[index] && !buttons[index].disabled) buttons[index].click();
+  }
+ }else if(event.key==="Escape" && currentScreen!=="home"){
+  goHome();
+ }
+});
+
+/* شروع آماده‌سازی */
+createPalette();
+if("speechSynthesis" in window){
+ speechSynthesis.getVoices();
+}
+</script>
+</body>
+</html>
